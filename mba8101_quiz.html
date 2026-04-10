@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBA 8101 — Business Environments Study Hub</title>
+<style>
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #6b6b66;
+    --text3: #999994;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --green: #1D9E75;
+    --green-bg: #EAF3DE;
+    --green-border: #639922;
+    --green-text: #27500A;
+    --red: #E24B4A;
+    --red-bg: #FCEBEB;
+    --red-border: #E24B4A;
+    --red-text: #791F1F;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .shell { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .page-header { margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 22px; font-weight: 600; }
+  .page-header p { font-size: 13px; color: var(--text2); margin-top: 3px; }
+
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+  .card-flush { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: 0.5px solid var(--border2); background: transparent; border-radius: var(--radius-sm); padding: 9px 18px; font-size: 14px; font-weight: 500; color: var(--text); transition: background 0.15s, transform 0.1s; font-family: inherit; }
+  .btn:hover { background: var(--surface2); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--text); color: #fff; border-color: transparent; }
+  .btn-primary:hover { background: #333; }
+  .btn-sm { padding: 6px 13px; font-size: 13px; }
+
+  .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; display: inline-block; }
+  .tag-1 { background: #E6F1FB; color: #0C447C; }
+  .tag-2 { background: #E1F5EE; color: #085041; }
+  .tag-3 { background: #FAEEDA; color: #633806; }
+  .tag-4 { background: #EEEDFE; color: #3C3489; }
+  .tag-5 { background: #FAECE7; color: #4A1B0C; }
+  .tag-6 { background: #EAF3DE; color: #27500A; }
+  .tag-b { background: #FDE8F5; color: #6B0A4A; }
+  .tag-all { background: #F1EFE8; color: #444441; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.875rem 1rem; }
+  .stat-label { font-size: 11px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .stat-value { font-size: 24px; font-weight: 600; }
+
+  .nav-tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius-sm); padding: 3px; margin-bottom: 1.25rem; }
+  .nav-tab { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 500; border-radius: 6px; cursor: pointer; border: none; background: transparent; color: var(--text2); transition: all 0.15s; font-family: inherit; }
+  .nav-tab.active { background: var(--surface); color: var(--text); border: 0.5px solid var(--border); }
+
+  .course-row { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.25rem; border-bottom: 0.5px solid var(--border); }
+  .course-row:last-child { border-bottom: none; }
+  .course-row-featured { background: var(--surface2); }
+
+  .section-title { font-size: 11px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+
+  .progress-bar { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.4s ease; }
+
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 13px; color: var(--text2); }
+
+  .timer-pill { display: inline-flex; align-items: center; padding: 5px 14px; border-radius: 20px; font-size: 14px; font-weight: 600; background: var(--surface2); border: 0.5px solid var(--border); min-width: 60px; justify-content: center; transition: all 0.3s; }
+  .timer-pill.urgent { background: var(--red-bg); border-color: var(--red-border); color: var(--red-text); animation: pulse 0.6s infinite alternate; }
+  @keyframes pulse { from { opacity: 1; } to { opacity: 0.6; } }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 13px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: inherit;
+    line-height: 1.4;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--border2); background: var(--surface2); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.is-correct {
+    background: #EAF3DE !important;
+    border-color: #639922 !important;
+    color: #27500A !important;
+  }
+  .opt-btn.is-wrong {
+    background: #FCEBEB !important;
+    border-color: #E24B4A !important;
+    color: #791F1F !important;
+  }
+  .opt-letter {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .opt-btn.is-correct .opt-letter { border-color: #639922; background: #639922; color: #fff; }
+  .opt-btn.is-wrong .opt-letter { border-color: #E24B4A; background: #E24B4A; color: #fff; }
+
+  .expl-box { background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-top: 4px; }
+  .expl-box .section-title { margin-bottom: 4px; }
+  .expl-box p { font-size: 14px; line-height: 1.6; color: var(--text2); }
+
+  .review-item { border-left: 3px solid var(--green-border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; margin-bottom: 8px; background: var(--surface); border-top: 0.5px solid var(--border); border-right: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+  .review-item.wrong { border-left-color: var(--red-border); }
+  .review-item.skipped { border-left-color: #aaa; }
+
+  .flip-wrap { perspective: 900px; cursor: pointer; margin-bottom: 1rem; user-select: none; }
+  .flip-inner { position: relative; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); transform-style: preserve-3d; min-height: 230px; }
+  .flip-inner.flipped { transform: rotateY(180deg); }
+  .flip-face { position: absolute; width: 100%; top: 0; left: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: var(--radius); border: 0.5px solid var(--border); padding: 2.5rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 230px; }
+  .flip-front { background: var(--surface); }
+  .flip-back { background: var(--surface2); transform: rotateY(180deg); }
+  .flip-hint { font-size: 12px; color: var(--text3); margin-top: 18px; }
+
+  .hist-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--border); font-size: 13px; }
+  .hist-row:last-child { border-bottom: none; }
+
+  select { font-family: inherit; width: 100%; border: 0.5px solid var(--border2); border-radius: var(--radius-sm); padding: 9px 12px; font-size: 14px; background: var(--surface); color: var(--text); }
+  input[type=range] { width: 100%; accent-color: var(--text); }
+  label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
+
+  .result-score { text-align: center; padding: 1.5rem 0 1rem; }
+  .result-score .pct { font-size: 52px; font-weight: 700; letter-spacing: -2px; }
+  .result-score .lbl { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .mb-1 { margin-bottom: 1rem; }
+  .mb-125 { margin-bottom: 1.25rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HOME -->
+  <div id="home" class="view active">
+    <div class="page-header">
+      <h1>MBA 8101 — Business Environments Study Hub</h1>
+      <p>6 sessions + 50 bonus · 200 questions · made by Stephanie Ugbor</p>
+    </div>
+    <div class="stats-grid mb-125">
+      <div class="stat-card"><div class="stat-label">Questions</div><div class="stat-value">200</div></div>
+      <div class="stat-card"><div class="stat-label">Quizzes taken</div><div class="stat-value" id="h-taken">0</div></div>
+      <div class="stat-card"><div class="stat-label">Best score</div><div class="stat-value" id="h-best">—</div></div>
+    </div>
+    <div class="nav-tabs mb-125">
+      <button class="nav-tab active" onclick="homeTab(this,'tab-quiz')">Quiz</button>
+      <button class="nav-tab" onclick="homeTab(this,'tab-flash')">Flashcards</button>
+      <button class="nav-tab" onclick="homeTab(this,'tab-history')">History</button>
+    </div>
+    <div id="tab-quiz">
+      <p class="section-title">Choose a session</p>
+      <div class="card-flush" id="session-list"></div>
+    </div>
+    <div id="tab-flash" style="display:none">
+      <p class="section-title">Flashcard sessions</p>
+      <div class="card-flush" id="flash-list"></div>
+    </div>
+    <div id="tab-history" style="display:none">
+      <p class="section-title">Recent activity</p>
+      <div class="card" id="hist-container"><p style="font-size:13px;color:var(--text2)">No quizzes taken yet.</p></div>
+    </div>
+  </div>
+
+  <!-- SETUP -->
+  <div id="setup" class="view">
+    <div class="flex-between mb-125">
+      <button class="btn btn-sm" onclick="show('home')">← Back</button>
+      <div style="font-size:16px;font-weight:600" id="setup-title"></div>
+      <div style="width:60px"></div>
+    </div>
+    <div class="card">
+      <div style="display:grid;gap:18px">
+        <div>
+          <div class="section-title mb-1">Number of questions</div>
+          <input type="range" id="s-count" min="5" max="25" value="15" step="5" oninput="document.getElementById('s-count-out').textContent=this.value">
+          <div class="flex-between" style="font-size:12px;color:var(--text2);margin-top:4px">
+            <span>5</span><span id="s-count-out" style="font-weight:600;color:var(--text)">15</span><span id="s-max">25</span>
+          </div>
+        </div>
+        <div>
+          <div class="section-title" style="margin-bottom:6px">Timer per question</div>
+          <select id="s-timer">
+            <option value="0">No timer</option>
+            <option value="20">20 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="45">45 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+        <div style="display:grid;gap:10px">
+          <label><input type="checkbox" id="s-shuffle" checked> Shuffle question order</label>
+          <label><input type="checkbox" id="s-explain" checked> Show explanation after each answer</label>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:12px" onclick="startQuiz()">Start quiz →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="view">
+    <div class="quiz-header mb-1">
+      <div>Question <span id="q-num" style="font-weight:600;color:var(--text)">1</span> of <span id="q-tot">15</span></div>
+      <div id="timer-wrap" style="display:none"><div class="timer-pill" id="timer-display">30</div></div>
+      <div>Score: <span id="live-score" style="font-weight:600;color:var(--text)">0</span></div>
+    </div>
+    <div class="progress-bar mb-125"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+    <div class="card mb-1">
+      <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em" id="q-session-tag"></div>
+      <div style="font-size:16px;font-weight:500;line-height:1.55" id="q-text"></div>
+    </div>
+    <div id="q-opts"></div>
+    <div id="q-expl" style="display:none" class="expl-box mb-1">
+      <div class="section-title">Explanation</div>
+      <p id="q-expl-text"></p>
+    </div>
+    <div style="text-align:right;margin-top:1rem">
+      <button class="btn btn-primary" id="next-btn" style="display:none" onclick="nextQ()">Next question →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="view">
+    <div class="result-score">
+      <div class="pct" id="r-pct"></div>
+      <div class="lbl" id="r-label"></div>
+    </div>
+    <div class="grid-3 mb-125">
+      <div class="stat-card"><div class="stat-label">Correct</div><div class="stat-value" style="color:var(--green)" id="r-correct">0</div></div>
+      <div class="stat-card"><div class="stat-label">Wrong</div><div class="stat-value" style="color:var(--red)" id="r-wrong">0</div></div>
+      <div class="stat-card"><div class="stat-label">Skipped</div><div class="stat-value" id="r-skip">0</div></div>
+    </div>
+    <p class="section-title">Review answers</p>
+    <div id="r-review" class="mb-125"></div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="retake()">Retake quiz</button>
+      <button class="btn" onclick="show('home');renderHome()">Back to home</button>
+    </div>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div id="flashcards" class="view">
+    <div class="flex-between mb-1">
+      <button class="btn btn-sm" onclick="show('home')">← Back</button>
+      <div style="font-size:14px;font-weight:600" id="fc-title"></div>
+      <div style="font-size:13px;color:var(--text2)"><span id="fc-num">1</span> / <span id="fc-tot">25</span></div>
+    </div>
+    <div class="progress-bar mb-125"><div class="progress-fill" id="fc-progress" style="width:0%"></div></div>
+    <div class="flip-wrap" onclick="flipCard()">
+      <div class="flip-inner" id="flip-inner">
+        <div class="flip-face flip-front">
+          <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:12px;text-transform:uppercase;letter-spacing:0.04em" id="fc-tag"></div>
+          <div style="font-size:16px;font-weight:500;line-height:1.5;max-width:520px" id="fc-q"></div>
+          <div class="flip-hint">Tap to reveal answer</div>
+        </div>
+        <div class="flip-face flip-back">
+          <div style="font-size:11px;font-weight:600;color:var(--green);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.04em">Correct Answer</div>
+          <div style="font-size:18px;font-weight:600;margin-bottom:12px" id="fc-a"></div>
+          <div style="font-size:13px;color:var(--text2);line-height:1.55;max-width:480px" id="fc-expl"></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px">
+      <button class="btn" onclick="fcNav(-1)">← Previous</button>
+      <button class="btn btn-primary" onclick="fcNav(1)">Next →</button>
+    </div>
+    <div style="text-align:center">
+      <button class="btn btn-sm" onclick="fcShuffle()" style="color:var(--text2);border-color:var(--border)">Shuffle cards</button>
+    </div>
+  </div>
+
+</div>
+<script>
+const SESSIONS = {
+  "Session 1: Introduction to Business Environments": { tag: 1, questions: [
+    {q:"According to the materials, why do business owners and managers study the business environment?", opts:["To eliminate all competitors in the market","To identify opportunities and mitigate risks","To focus solely on internal resource allocation","To ensure a command economy structure"], ans:1, expl:"The material explicitly states that studying the business environment enables managers to identify opportunities and mitigate risks."},
+    {q:"In the PESTEL framework, a Nigerian agribusiness CEO exporting cocoa to Europe must manage currency fluctuations and interest rates. Which factor does this represent?", opts:["Political","Social","Economic","Legal"], ans:2, expl:"Factors like currency fluctuations and interest rates are categorized under the 'Economic' domain of the PESTEL framework."},
+    {q:"Which theory of advantage suggests that a country should produce a good if it can do so at a lower opportunity cost than another country?", opts:["Absolute Advantage","Comparative Advantage","Factor Endowment Theory","New Trade Theory"], ans:1, expl:"Comparative advantage is defined as the ability to produce a good at a lower opportunity cost than another country."},
+    {q:"The Heckscher-Ohlin model, which posits that a country will export goods that intensively use its abundant factors of production, is also known as:", opts:["Absolute Advantage Theory","Factor Endowment Theory","New Trade Theory","Porter's Diamond Model"], ans:1, expl:"The Heckscher-Ohlin model refines comparative advantage by considering factor endowments."},
+    {q:"According to Porter's Diamond Model, the 'nature of domestic demand, including customer sophistication and expectations,' refers to:", opts:["Factor Conditions","Related and Supporting Industries","Demand Conditions","Firm Strategy and Rivalry"], ans:2, expl:"Demand conditions specifically address the nature of domestic market demand and customer sophistication."},
+    {q:"In Porter's Diamond Model, 'Basic Factors' such as land and natural resources are considered:", opts:["The most critical for sustained competitive advantage","Often less critical because they can be easily replicated","The primary driver of New Trade Theory","Only relevant in Command Economies"], ans:1, expl:"Basic factors like land and basic labor are described as less critical for sustained advantage because they are easily replicated."},
+    {q:"Which economic system is characterized by state ownership of resources and central planning by the government?", opts:["Market Economy","Mixed Economy","Traditional Economy","Command Economy"], ans:3, expl:"A command economy is one where the government controls production, distribution, and pricing."},
+    {q:"Nigeria is classified in the materials as which type of economic system?", opts:["Market Economy","Command Economy","Mixed Economy","Traditional Economy"], ans:2, expl:"The material lists Nigeria alongside China and Germany as examples of a 'Mixed Economy'."},
+    {q:"A significant challenge noted in the Nigerian context where running a business often means 'becoming your own power company' refers to:", opts:["Regulatory Complexity","Infrastructure Limitations","Access to Capital","Social Media Influence"], ans:1, expl:"The material uses the 'becoming your own power company' analogy to describe Nigeria's infrastructure limitations."},
+    {q:"According to the 2020 World Bank report cited, what is Nigeria's rank for 'Ease of Doing Business'?", opts:["56","84","131","190"], ans:2, expl:"The material states that Nigeria ranks 131 out of 190 countries in the 2020 World Bank report."},
+    {q:"'Institutions' are defined in the course material as:", opts:["Large physical buildings where business occurs","Structures that shape and constrain human behavior","Only the legal regulations set by the government","International NGOs that monitor trade"], ans:1, expl:"The material defines institutions as the 'structures that shape and constrain human behaviour'."},
+    {q:"Which of the following is an example of a 'Formal Institution'?", opts:["Social networks and trust","Unwritten rules of a village market","Central Banks and Tax Authorities","Shared cultural values"], ans:2, expl:"Central Banks, Tax Authorities, and regulatory agencies are listed as 'Formal Institutions'."},
+    {q:"Under the Integrative Social Contracts Theory (ISCT), what are 'Hypernorms'?", opts:["Specific handshake deals in different industries","Fundamental ethical principles that are universally accepted","The general vibe of what is okay in a local society","National laws specific to the Nigerian context"], ans:1, expl:"Hypernorms are defined as fundamental ethical principles that are universally accepted, such as respect for human dignity."},
+    {q:"Which theory posits that businesses have a responsibility not only to shareholders but also to employees, customers, suppliers, and communities?", opts:["Institutional Theory","Stakeholder Theory","New Trade Theory","Absolute Advantage Theory"], ans:1, expl:"Stakeholder theory posits that businesses have responsibilities to a broad range of groups affected by their actions."},
+    {q:"A Nigerian company developing products like smaller pack sizes for price-sensitive consumers is engaging in which strategic response?", opts:["Risk Management","Strategic Partnership","Local Product Development and Adaptation","Inclusive Business Models"], ans:2, expl:"Developing products like smaller pack sizes tailored to local consumer constraints is part of 'Local Product Development and Adaptation'."},
+    {q:"In the technological environment, the 'S-shaped curve' illustrates:", opts:["The rise and fall of interest rates","The typical pattern of technology adoption through a population","The relationship between inflation and unemployment","The structure of the Nigerian government"], ans:1, expl:"The S-shaped curve illustrates the pattern of technology adoption from innovators to laggards."},
+    {q:"The 'trust deficit' in the digital environment requires businesses to:", opts:["Increase their advertising spend","Develop robust social media strategies and data privacy protections","Focus only on high-income consumers","Lobby for more government subsidies"], ans:1, expl:"To protect brand image against challenges like misinformation and privacy concerns, businesses must develop robust social media strategies."},
+    {q:"According to the material, what percentage of SMEs in Nigeria have access to bank loans based on a CBN survey?", opts:["5%","25%","50%","90%"], ans:0, expl:"The material notes that according to a CBN survey, only 5% of SMEs have access to bank loans."},
+    {q:"A 'Federal Republic' structure, like that of Nigeria, involves:", opts:["A single tier of government centered in the capital","Power divided between federal, state, and local governments","A system where the executive is accountable to the legislature only","A monarchy-based decision-making process"], ans:1, expl:"Nigeria operates a federal system with three tiers: federal, state, and local governments."},
+    {q:"Which concept describes 'new innovations causing old technologies or business models to become obsolete'?", opts:["Institutional Voids","Creative Destruction","Factor Endowment","Comparative Advantage"], ans:1, expl:"Creative destruction, described by Joseph Schumpeter, is the process where new innovations replace obsolete ones."},
+    {q:"In the PESTEL analysis for establishing a private university in Nigeria, 'National Universities Commission (NUC) accreditation' represents which factor?", opts:["Economic","Social","Political","Technological"], ans:2, expl:"Educational policies and accreditation requirements set by the NUC are categorized as 'Political' factors."},
+    {q:"Which group in the Diffusion of Innovation model consists of 'risk-takers' who are the first to embrace new technologies?", opts:["Early Adopters","Early Majority","Innovators","Laggards"], ans:2, expl:"Innovators are defined as risk-takers and the first to embrace new technologies."},
+    {q:"What is the 'Gini Coefficient' used to measure?", opts:["National debt to GDP ratio","Income inequality within a population","The rate of inflation over a decade","The quality of infrastructure in megacities"], ans:1, expl:"The Gini coefficient is a standard measure of income inequality within a population."},
+    {q:"Which theory suggests that 'size matters, and so does being different' regarding economies of scale and product differentiation?", opts:["Factor Endowment Theory","Absolute Advantage","New Trade Theory","Comparative Advantage"], ans:2, expl:"New Trade Theory explains how economies of scale and product differentiation influence international trade."},
+    {q:"The 'informal economy' in Nigeria is described as contributing up to what percentage of GDP?", opts:["10%","30%","65%","95%"], ans:2, expl:"Estimates suggest that the informal sector contributes up to 65% of GDP in Nigeria."}
+  ]},
+  "Session 2: Globalisation and the Changing Global Landscape": { tag: 2, questions: [
+    {q:"Globalisation refers to the increasing integration and interdependence of economies involving the flow of which factors across borders?", opts:["Only goods and services","Goods, services, capital, people, and ideas","Only capital and technology","Only political ideologies"], ans:1, expl:"Globalisation is defined as the flow of goods, services, capital, people, and ideas across national borders."},
+    {q:"Who popularized the concept of a 'Flat World,' suggesting that globalisation has levelled the playing field for businesses worldwide?", opts:["Adam Smith","Thomas Friedman","Michael Porter","John Dunning"], ans:1, expl:"Thomas Friedman popularized the 'flat world' concept in his 2005 book."},
+    {q:"Which of the following are listed as 'Accelerators' or Drivers of Globalisation?", opts:["Trade Wars and Pandemics","Technological Advancements and Trade Liberalisation","Cultural Homogenisation and Economic Shocks","Deglobalisation and Protectionism"], ans:1, expl:"Technological advancements, trade liberalisation, and the rise of MNCs are listed as the primary accelerators."},
+    {q:"Which term refers to the slowing down or reversal of global integration, where countries become more inward-looking?", opts:["Regionalisation","Globalisation","Deglobalisation","Localisation"], ans:2, expl:"Deglobalisation is defined as the slowing down or reversal of global integration."},
+    {q:"What are the primary 'Forces of Fragmentation' driving deglobalisation according to the material?", opts:["Technology Transfer and New Markets","Trade Wars and Geopolitical Tensions","Internet Penetration and Youthful Populations","Economic Growth and FDI"], ans:1, expl:"Trade wars and geopolitical tensions (like the Russia-Ukraine conflict) are cited as drivers of deglobalisation."},
+    {q:"The 'Cobra Effect' is mentioned in the context of:", opts:["The benefits of technology transfer","The costs and unintended consequences of globalisation","The rise of BRICS nations","The success of e-commerce in Nigeria"], ans:1, expl:"The 'Cobra Effect' is associated with the costs and unintended consequences of globalisation."},
+    {q:"Which of the following is considered a 'Cost' of globalisation?", opts:["Access to New Markets","Technology Transfer","Environmental Degradation","Economic Growth"], ans:2, expl:"Environmental degradation is listed as one of the significant costs alongside job displacement and economic shocks."},
+    {q:"'Technological disruption' refers to how new technologies:", opts:["Improve existing models slightly without change","Fundamentally change existing business models and reshape industries","Are only adopted by developed economies","Decrease the rate of innovation in the long term"], ans:1, expl:"Technological disruption fundamentally alters existing business models and reshapes entire industries."},
+    {q:"Which technologies are specifically mentioned as key disruptive forces in the global landscape?", opts:["Steam engines and postal services","E-commerce, AI, and digital platforms","Traditional banking and brick-and-mortar retail","Container shipping and telegraphs"], ans:1, expl:"The session specifically highlights e-commerce, AI, and digital platforms as key disruptive forces."},
+    {q:"The 'Sharing Economy,' exemplified by Uber and Airbnb, is a result of which disruptive force?", opts:["Artificial Intelligence","Digital Platforms","E-commerce","Trade Liberalisation"], ans:1, expl:"Digital platforms facilitate direct interaction between providers and consumers, creating the 'sharing economy'."},
+    {q:"What does 'BRICS' stand for in the context of emerging economies?", opts:["Belgium, Russia, Italy, Canada, Sweden","Brazil, Russia, India, China, South Africa","Britain, Romania, Iceland, Cyprus, Spain","Brazil, Rwanda, Indonesia, Chile, Singapore"], ans:1, expl:"BRICS countries comprise Brazil, Russia, India, China, and South Africa."},
+    {q:"Emerging economies are characterized by:", opts:["Stagnant economic growth and small populations","Rapid economic growth and large populations","A complete lack of global influence","Minimal involvement in international trade"], ans:1, expl:"These countries are known for rapid economic growth, large populations, and increasing global influence."},
+    {q:"'Technological Leapfrogging' in Africa refers to:", opts:["Developing technology slower than other regions","Adopting advanced technologies without going through intermediary stages","Relying solely on imported second-hand technology","Rejecting digital transformation in favor of traditional methods"], ans:1, expl:"Leapfrogging is the adoption of advanced technologies without going through intermediary stages."},
+    {q:"Which benefit of deglobalisation is highlighted in the material?", opts:["Reduced access to international markets","Promotes local industry growth and self-sufficiency","Higher production costs","Decreased foreign investment"], ans:1, expl:"Benefits of deglobalisation include promoting local industry growth and enhanced self-sufficiency."},
+    {q:"The reduction of trade barriers like tariffs and quotas is known as:", opts:["Protectionism","Trade Liberalisation","Trade War","Deglobalisation"], ans:1, expl:"Trade liberalisation is the reduction of trade barriers to facilitate the flow of goods and services."},
+    {q:"Which organization is mentioned as a support for trade liberalisation alongside the WTO?", opts:["OPEC","GATT","UNESCO","WHO"], ans:1, expl:"Trade liberalisation was historically supported by agreements such as GATT (General Agreement on Tariffs and Trade)."},
+    {q:"The process where globalisation leads to a loss of cultural diversity as Western values spread is called:", opts:["Cultural Exchange","Cultural Homogenisation","Cultural Intelligence","Cultural Relativism"], ans:1, expl:"Cultural homogenisation involves the loss of diversity as Western values and lifestyles spread."},
+    {q:"'Job Displacement' as a cost of globalisation is often due to:", opts:["Increased domestic demand","Outsourcing to countries with lower labor costs","High internet penetration","Technological leapfrogging"], ans:1, expl:"Job displacement occurs when industries in developed countries lose employment due to outsourcing to lower-cost regions."},
+    {q:"According to the material, the 2008 financial crisis and the COVID-19 pandemic are examples of:", opts:["The benefits of a flat world","Economic shocks spreading quickly due to interconnectedness","Forces driving trade liberalisation","Successful technological disruption"], ans:1, expl:"Interconnectedness means economic shocks in one country can quickly spread globally."},
+    {q:"Which of the following is a risk associated with deglobalisation?", opts:["Enhanced economic self-sufficiency","Supply chain disruptions","Reduced exposure to external shocks","Promotes local industry growth"], ans:1, expl:"Supply chain disruptions and higher production costs are listed as risks of deglobalisation."},
+    {q:"The 'rise of emerging economies' implies a shift in:", opts:["Global climate patterns","Global economic power","Only agricultural production","Language preferences in the US"], ans:1, expl:"The material specifically focuses on how the rise of BRICS is causing a shift in global economic power."},
+    {q:"Which country's mobile money solutions are cited as an example of technology transfer across African borders?", opts:["Nigeria","South Africa","Kenya","Egypt"], ans:2, expl:"The material mentions mobile money solutions developed in Kenya being adopted across other African countries."},
+    {q:"Large companies that operate in multiple countries and drive globalisation are known as:", opts:["SMEs","Social Enterprises","MNCs","NGOs"], ans:2, expl:"Multinational Corporations (MNCs) are large companies operating in multiple countries that drive global integration."},
+    {q:"'Localisation and Regionalisation' is often a strategic response to:", opts:["Accelerating globalisation","Deglobalisation trends","The absence of technology","High credit card penetration"], ans:1, expl:"Firms shift towards local or regional markets in response to the integration slowing down."},
+    {q:"In the 'new game plan' for global business, what is a key implication of emerging markets?", opts:["They offer no new opportunities for goods","They are becoming increasingly competitive on the global stage","They are identical to developed markets in cultural norms","They have no infrastructure limitations"], ans:1, expl:"A major implication is that companies from emerging economies are becoming increasingly competitive globally."}
+  ]},
+  "Session 3: Emerging Multinational Companies (EMNCs)": { tag: 3, questions: [
+    {q:"What is the primary definition of an Emerging Multinational Company (EMNC)?", opts:["A firm from a developed country expanding into Africa","A firm headquartered in an emerging market that has expanded operations across borders","A small local business that only operates in Nigeria","A government agency responsible for international trade"], ans:1, expl:"EMNCs are multinational companies originating from and headquartered in emerging economies."},
+    {q:"Which of the following is a key feature of EMNCs according to the material?", opts:["Stagnant growth in local markets","Agility and Adaptability","High dependence on Western technology","Formalized, rigid organizational structures"], ans:1, expl:"EMNCs are characterized by global ambition, agility, adaptability, and cost competitiveness."},
+    {q:"Which of the following are examples of prominent EMNCs listed in the study material?", opts:["Ford, Apple, and Google","Tata Group, Huawei, and Naspers","Microsoft, IBM, and Unilever","Coca-Cola, Starbucks, and McDonald's"], ans:1, expl:"The material lists Tata Group (India), Huawei (China), Cemex (Mexico), and Naspers (South Africa) as examples."},
+    {q:"EMNCs often have a cultural orientation that is more:", opts:["Individualist","Collectivist","Transactional","Short-term oriented"], ans:1, expl:"EMNCs often differ from traditional MNCs by having a more collectivist cultural orientation."},
+    {q:"Which theoretical framework suggests that EMNCs use internationalisation to overcome the inherent disadvantages of being 'latecomers'?", opts:["Uppsala Model","The Springboard Perspective","OLI Framework","Transaction Cost Economics"], ans:1, expl:"The Springboard Perspective posits that EMNCs use internationalisation as a 'springboard' to overcome disadvantages."},
+    {q:"The OLI Framework, developed by John Dunning, consists of which three factors?", opts:["Ownership, Location, and Internalisation","Opportunity, Labour, and Investment","Organisation, Logic, and Innovation","Oil, Land, and Interest"], ans:0, expl:"The Eclectic Paradigm (OLI) focuses on Ownership, Location, and Internalisation advantages."},
+    {q:"Which model posits that firms gradually internationalise, starting with low-risk modes like exporting?", opts:["The Springboard Perspective","LLL Framework","Uppsala Model","Internalisation Theory"], ans:2, expl:"The Uppsala Model explains gradual internationalisation starting with low-risk entry modes."},
+    {q:"The LLL Framework stands for:", opts:["Location, Labour, and Laws","Linkage, Leverage, and Learning","Logic, Leadership, and Longevity","Local, Loyal, and Logical"], ans:1, expl:"The LLL framework emphasizes Linkage with partners, Leveraging home resources, and Learning from international experience."},
+    {q:"'Global Value Chains (GVCs)' are defined as:", opts:["The list of investors in an EMNC","Networks of activities involved in production and delivery across multiple countries","A set of laws governing global trade","The physical shipping containers used in international trade"], ans:1, expl:"GVCs are networks of activities involved in the production and delivery of goods across multiple countries."},
+    {q:"In the context of upgrading in GVCs, 'Process Upgrading' refers to:", opts:["Moving into higher-value activities like design","Improving efficiency and productivity through automation","Developing new and improved products","Diversifying into new industries"], ans:1, expl:"Process upgrading involves improving efficiency through automation and lean manufacturing."},
+    {q:"'Functional Upgrading' involves moving into:", opts:["Lower-value assembly tasks","Higher-value-added activities like design and marketing","More efficient manufacturing techniques","Different industry sectors"], ans:1, expl:"Functional upgrading means moving into activities like design, marketing, and R&D."},
+    {q:"Which motivation for EMNC expansion involves the quest for new customers in larger and more affluent markets?", opts:["Resource Seeking","Efficiency Seeking","Market Seeking","Strategic Asset Seeking"], ans:2, expl:"Market seeking involves expanding to find new customers and increase revenue."},
+    {q:"A company acquiring a foreign firm to gain access to advanced technology or brand recognition is engaging in:", opts:["Market Seeking","Efficiency Seeking","Strategic Asset Seeking","Resource Seeking"], ans:2, expl:"Strategic asset seeking is the acquisition of valuable assets like brands and technologies."},
+    {q:"'Frugal Innovation,' often associated with EMNCs, refers to:", opts:["Spending massive amounts on R&D for luxury goods","Developing affordable and innovative solutions with limited resources","Replicating expensive products without any changes","Cutting all costs by reducing product safety"], ans:1, expl:"Frugal innovation is the process of developing affordable solutions using limited resources."},
+    {q:"Which Nigerian e-commerce company is used as a case study for EMNC expansion?", opts:["Konga","Jumia","Jiji","Paystack"], ans:1, expl:"Jumia is highlighted as a Nigerian EMNC that identified untapped potential across Africa."},
+    {q:"According to the material, Lenovo's acquisition of IBM's personal computer division is an example of:", opts:["Resource Seeking","Efficiency Seeking","Market Seeking","Strategic Asset Seeking"], ans:3, expl:"Lenovo acquired the division to gain global market access, brands, and technology."},
+    {q:"What is a major challenge EMNCs face in international markets?", opts:["Too much brand recognition","Lack of brand recognition and established reputation","Low labor costs in their home countries","Supportive government policies"], ans:1, expl:"Overcoming lack of brand recognition is a primary challenge listed for EMNCs."},
+    {q:"'Dragon Multinationals' specifically refers to:", opts:["Nigerian tech startups","Chinese multinational companies with strong government support","Indian conglomerates in the automotive sector","Brazilian aircraft manufacturers"], ans:1, expl:"Dragon multinationals are Chinese companies characterized by aggressive expansion and government support."},
+    {q:"Internalisation Theory suggests that firms engage in FDI to:", opts:["Increase their transaction costs","Internalise and control advantages like proprietary technology","License their technology to avoid risk","Rely solely on third-party suppliers"], ans:1, expl:"This theory proposes firms engage in FDI to control advantages they possess rather than licensing."},
+    {q:"Which theory emphasizes the roles of formal and informal institutions in shaping firm behavior?", opts:["Uppsala Model","Institutional Theory","Resource-Based View (RBV)","Transaction Cost Economics"], ans:1, expl:"Institutional theory focuses on the influence of formal and informal institutions on firm behaviour."},
+    {q:"A key strategy for EMNCs to navigate institutional differences in foreign markets is:", opts:["Ignoring local laws","Partnering with local firms","Relying only on Western management styles","Avoiding CSR activities"], ans:1, expl:"Strategies for navigating institutional differences include partnering with local firms and adapting to local conditions."},
+    {q:"Which South African EMNC expanded across the continent using acquisitions and partnerships with local operators?", opts:["Naspers","Bharti Airtel","MTN","Shoprite"], ans:2, expl:"MTN is cited as building a strong presence in Africa through acquisitions and local partnerships."},
+    {q:"In the context of home economies, what is a potential negative impact of EMNCs?", opts:["Creating jobs","Generating tax revenue","Job losses due to outsourcing to lower-cost locations","Knowledge transfer back to the home country"], ans:2, expl:"Critics argue EMNCs can lead to job losses in the home country as production moves abroad."},
+    {q:"'South-South Trade' refers to trade between:", opts:["Only South Africa and Nigeria","Developing countries","Only developed Western economies","Global North and Global South exclusively"], ans:1, expl:"South-South trade is defined as increasing trade relationships between developing countries."},
+    {q:"Which framework focuses on a firm's unique resources and capabilities as the basis for competitive advantage?", opts:["Dunning's Eclectic Paradigm","Institutional Theory","Resource-Based View (RBV)","Uppsala Model"], ans:2, expl:"RBV emphasizes the importance of a firm's unique resources in achieving sustainable advantage."}
+  ]},
+  "Session 4: Geopolitical Dynamics and Regional Integration": { tag: 4, questions: [
+    {q:"Geopolitics is defined as the study of how which three factors intersect to shape international relations?", opts:["Biology, Chemistry, and Physics","Geography, Economics, and Politics","Religion, Culture, and Arts","Technology, Media, and Law"], ans:1, expl:"Geopolitics is the study of how geography, economics, and politics intersect to shape relations."},
+    {q:"What is the definition of 'Political Risk' according to the materials?", opts:["The probability that a business will increase its profits due to a change in CEO","The probability that political decisions or events will significantly affect a business's profitability","The chance that a company will go bankrupt due to bad marketing","The risk associated with choosing the wrong social media platform"], ans:1, expl:"Political risk is the probability that political decisions or events will significantly affect a business's profitability."},
+    {q:"Which type of political risk affects all businesses operating in a country, such as civil war or regime change?", opts:["Micro Risk","Sectoral Risk","Macro Risk","Internal Risk"], ans:2, expl:"Macro risk affects all businesses operating within a specific country."},
+    {q:"Which type of political risk affects only specific industries or companies, such as expropriation or regulatory changes?", opts:["Macro Risk","Micro Risk","Global Risk","Market Risk"], ans:1, expl:"Micro risk specifically targets particular industries or companies rather than the whole economy."},
+    {q:"Which of the following is NOT listed as a 'Geopolitical Actor'?", opts:["Nation-states","Intergovernmental organisations","Multinational corporations","Individual retail customers"], ans:3, expl:"Actors listed include nation-states, IGOs, MNCs, and NGOs. Individual retail customers are not included."},
+    {q:"Trade blocs are groups of countries that agree to:", opts:["Increase tariffs against each other","Reduce or eliminate trade barriers among themselves","Stop all international trade with other continents","Standardize a single language for all members"], ans:1, expl:"Trade blocs are groups of countries that create preferential trading zones by reducing barriers."},
+    {q:"Which trade bloc is described as the world's largest and most integrated, boasting a single market and a common currency for most member states?", opts:["USMCA","ASEAN","EU","AfCFTA"], ans:2, expl:"The European Union (EU) is described as the world's largest and most integrated trade bloc."},
+    {q:"What is the primary aim of the African Continental Free Trade Area (AfCFTA)?", opts:["To create a military alliance across Africa","To create a single continental market for goods and services in Africa","To ban trade with Asia and Europe","To establish a single government for the entire continent"], ans:1, expl:"AfCFTA aims to create a single continental market to boost intra-African trade."},
+    {q:"The USMCA agreement was formerly known as:", opts:["RCEP","NAFTA","ECOWAS","ASEAN"], ans:1, expl:"USMCA was formerly known as NAFTA (North American Free Trade Agreement)."},
+    {q:"Which trade agreement includes 15 countries in the Asia-Pacific region and aims to harmonise trade rules?", opts:["EU","RCEP","AfCFTA","USMCA"], ans:1, expl:"RCEP includes 15 Asia-Pacific countries aiming to harmonise trade and promote investment."},
+    {q:"'Regulatory Harmonisation' as an opportunity for businesses in a trade bloc means:", opts:["Each country having completely different standards","Simplifying cross-border trade through common standards","Banning products from neighboring countries","Increasing the number of inspections at the border"], ans:1, expl:"Harmonised regulations simplify cross-border trade and reduce compliance costs."},
+    {q:"Which challenge of regional integration occurs when trade is shifted from more efficient producers outside the bloc to less efficient producers within it?", opts:["Increased Competition","Loss of Sovereignty","Trade Diversion","Compliance Costs"], ans:2, expl:"Trade diversion happens when trade shifts to less efficient producers within a bloc due to preferential treatment."},
+    {q:"What are 'Tariffs'?", opts:["Restrictions on the quantity of goods that can be imported","Taxes imposed on imported goods","Financial assistance provided to domestic industries","Voluntary agreements between companies"], ans:1, expl:"Tariffs are taxes on imported goods used for protection, revenue, or retaliation."},
+    {q:"'Quotas' are trade policy tools that involve:", opts:["Taxes to generate revenue","Restrictions on the quantity of a particular good that can be imported","Direct cash payments to exporters","Intellectual property protection"], ans:1, expl:"Quotas are quantitative restrictions on the amount of a particular good that can be imported."},
+    {q:"Financial assistance provided by governments to domestic industries to give them a competitive advantage is called:", opts:["Tariffs","Quotas","Subsidies","Barriers"], ans:2, expl:"Subsidies are financial assistance provided to support specific sectors and make them more competitive."},
+    {q:"'Investment Protection Agreements (IPAs)' are treaties that protect foreign investments from:", opts:["Paying any taxes","Expropriation, unfair treatment, and discrimination","Competitors in the market","Changing consumer preferences"], ans:1, expl:"IPAs safeguard foreign investments from expropriation and boost investor confidence."},
+    {q:"Which industrial policy strategy aims at replacing foreign imports with domestic production, often through tariffs and quotas?", opts:["Export-Oriented Industrialisation (EOI)","Import Substitution Industrialisation (ISI)","Sector-Specific Support","Free Trade Agreement (FTA)"], ans:1, expl:"ISI aims at replacing foreign imports with domestic production to build domestic industry."},
+    {q:"Which industrial policy focuses on promoting exports as a driver of economic growth?", opts:["ISI","EOI","Protectionism","Mercantilism"], ans:1, expl:"EOI is a strategy focused on promoting exports to drive economic growth."},
+    {q:"Which economic theory prevalent in the 16th and 17th centuries viewed trade as a zero-sum game and advocated for maximizing exports while minimizing imports?", opts:["Liberalism","Realism","Mercantilism","Dependency Theory"], ans:2, expl:"Mercantilism views trade as a zero-sum game and advocates for protectionist policies."},
+    {q:"Which theory advocates for free trade and minimal government intervention in the market?", opts:["Mercantilism","Liberalism","Realism","Dependency Theory"], ans:1, expl:"Liberalism advocates for free trade and minimal intervention to ensure efficient resource allocation."},
+    {q:"Which theory views the world as a competitive arena where states pursue their national interests and ensure national security?", opts:["Liberalism","Dependency Theory","Realism","Mercantilism"], ans:2, expl:"Realism emphasizes national interest and protectionist policies as a way to ensure security."},
+    {q:"Which theory argues that developing countries are exploited by developed countries through unfair trade practices and calls for self-reliance?", opts:["Realism","Dependency Theory","Liberalism","Mercantilism"], ans:1, expl:"Dependency theory argues developing countries are exploited and promotes self-reliance."},
+    {q:"'Brexit' refers to the departure of which country from the European Union?", opts:["France","Germany","United Kingdom","Italy"], ans:2, expl:"Brexit is the term used for the UK's departure from the EU."},
+    {q:"Which concept describes the 'interplay of power, interests, and ideologies among nations that affects business operations'?", opts:["Geopolitical Dynamics","Cultural Exchange","Frugal Innovation","Internalisation Theory"], ans:0, expl:"Geopolitical dynamics involve the interplay of power and interests among nations."},
+    {q:"Nigeria's 'Anchor Borrowers' Programme' is an example of which type of government intervention?", opts:["Tariff","Sector-Specific Support/Subsidy","Import Ban","Expropriation"], ans:1, expl:"The Anchor Borrowers' Programme is listed as a government initiative for sector-specific support."}
+  ]},
+  "Session 5: Cross-Cultural Management and Communication": { tag: 5, questions: [
+    {q:"Culture is often likened to an 'Iceberg' because:", opts:["It is cold and dangerous for businesses","The majority of culture is visible above the surface","The visible aspects are only the tip, while values and beliefs lie beneath the surface","It only exists in northern climates"], ans:2, expl:"The iceberg analogy describes how visible traits (language, food) are the tip, while core values lie beneath."},
+    {q:"Which component of culture refers to 'shared expectations about appropriate behavior'?", opts:["Values","Norms","Artifacts","Beliefs"], ans:1, expl:"Norms are defined as the shared expectations about appropriate behavior within a culture."},
+    {q:"Geert Hofstede's Cultural Dimensions include which of the following?", opts:["Specific vs. Diffuse","Power Distance and Uncertainty Avoidance","Achievement vs. Ascription","Sequential vs. Synchronic"], ans:1, expl:"Hofstede's dimensions include Power Distance, Uncertainty Avoidance, and Individualism, among others."},
+    {q:"Which dimension measures the extent to which less powerful members of a society accept and expect unequal power distribution?", opts:["Individualism","Masculinity","Power Distance (PDI)","Uncertainty Avoidance"], ans:2, expl:"Power Distance (PDI) measures the acceptance of unequal power distribution in a society."},
+    {q:"In the Hofstede graph provided, which country is listed as being highly 'More Collectivist' (scoring 0 on Individualism)?", opts:["United States","Japan","Nigeria","Singapore"], ans:2, expl:"On the Hofstede graph comparing 4 countries, Nigeria scores 0 for Individualism, indicating it is highly collectivist."},
+    {q:"Which dimension differentiates between cultures that value future-oriented thinking versus those that prioritize immediate results?", opts:["Indulgence vs. Restraint","Long-Term vs. Short-Term Orientation","Masculinity vs. Femininity","Individualism vs. Collectivism"], ans:1, expl:"Long-term vs. Short-term orientation distinguishes future-oriented thinking from immediate results."},
+    {q:"Cultures that allow free gratification of basic human desires related to enjoying life are described as:", opts:["Restrained","Indulgent","Masculine","High Power Distance"], ans:1, expl:"Indulgent cultures allow for free gratification of desires related to enjoying life and having fun."},
+    {q:"Which cultural framework includes dimensions like 'Universalism vs. Particularism' and 'Neutral vs. Emotional'?", opts:["Hofstede's Dimensions","Porter's Diamond","Trompenaars and Hampden-Turner's Seven Dimensions","Carroll's Pyramid"], ans:2, expl:"Trompenaars' framework expands on culture with dimensions such as Universalism vs. Particularism."},
+    {q:"A communication style that is straightforward and explicit, common in Germany and the US, is known as:", opts:["Indirect Communication","High-Context Communication","Direct Communication","Diffuse Communication"], ans:2, expl:"Direct communication is straightforward and explicit, common in low-context cultures like Germany."},
+    {q:"In high-context cultures (e.g., Japan, China), meaning is often:", opts:["Found only in the spoken word","Conveyed through nonverbal cues and the situation","Explicitly detailed in every sentence","Communicated via direct commands only"], ans:1, expl:"High-context cultures rely heavily on nonverbal cues and the shared context of the situation."},
+    {q:"'Consensus-Based' decision-making, where collective agreement is valued, is most common in:", opts:["Nigeria","Japan","France","Russia"], ans:1, expl:"The material notes that Japan values consensus-building and collective decision-making."},
+    {q:"Which leadership style involves leaders making decisions unilaterally without input from team members?", opts:["Participative","Transformational","Autocratic","Transactional"], ans:2, expl:"Autocratic leadership is a style where leaders make decisions unilaterally."},
+    {q:"Cultural Intelligence (CQ) is defined as the ability to:", opts:["Speak at least five different languages fluently","Function effectively in culturally diverse settings","Force one's own culture on others","Memorize all world capitals"], ans:1, expl:"CQ is the ability to function effectively in culturally diverse settings."},
+    {q:"Which component of CQ refers to the 'motivation and interest in engaging with other cultures'?", opts:["CQ Knowledge","CQ Drive","CQ Strategy","CQ Action"], ans:1, expl:"CQ Drive refers to the motivation and interest in engaging with other cultures."},
+    {q:"The ability to 'plan and adjust behaviour in multicultural situations' refers to which CQ component?", opts:["CQ Drive","CQ Knowledge","CQ Strategy","CQ Action"], ans:2, expl:"CQ Strategy is the ability to plan and adjust behavior in multicultural interactions."},
+    {q:"Which communication strategy involves 'paying attention to both verbal and nonverbal cues like body language'?", opts:["Empathy","Flexibility","Active Listening","Clarify and Confirm"], ans:2, expl:"Active listening involves paying attention to verbal and nonverbal cues like tone and body language."},
+    {q:"The ethical viewpoint that argues ethical standards are culturally specific and 'what is right depends on the context' is:", opts:["Universalism","Relativism","Achievement","Collectivism"], ans:1, expl:"Relativism (or Cultural Relativism) argues that ethical standards depend on the cultural context."},
+    {q:"The belief that there are fundamental ethical principles (like honesty and fairness) that apply to all cultures regardless of local customs is:", opts:["Relativism","Particularism","Universalism","Ascription"], ans:2, expl:"Universalism is the belief in fundamental ethical principles that apply to all cultures."},
+    {q:"'Gift-giving' being viewed as relationship building in one culture but 'bribery' in another is an example of an:", opts:["Economic Advantage","Ethical Dilemma","Technological Disruption","Artifact"], ans:1, expl:"Ethical dilemmas involve conflicting cultural values, making it hard to determine the right course of action."},
+    {q:"Which decision-making framework involves 'identifying all parties affected by a decision and considering their interests'?", opts:["Stakeholder Analysis","Universal Principles","Cultural Sensitivity","PESTEL"], ans:0, expl:"Stakeholder analysis is the process of identifying all parties affected by a decision and weighing the impact."},
+    {q:"A common cross-cultural dilemma involving 'varying standards for working conditions and child labour' is categorized as:", opts:["Bribery","Environmental Standards","Labour Practices","Negotiation Styles"], ans:2, expl:"Labour practices involve varying standards for wages, child labor, and working conditions."},
+    {q:"Which company's entry into Germany was met with challenges due to 'American-style management practices' like morning chants?", opts:["Disney","Walmart","Amazon","Tesla"], ans:1, expl:"Walmart's entry into Germany was met with cultural misunderstandings regarding its management style."},
+    {q:"'Cultural self-awareness' is the first step towards competence and involves:", opts:["Judging other cultures based on your own","Understanding one's own cultural biases and assumptions","Traveling to every continent","Learning only the artifacts of a culture"], ans:1, expl:"Cultural competence begins with understanding one's own cultural lens and biases."},
+    {q:"In a business context, 'Work-Life Balance' expectations:", opts:["Are identical in every culture","Vary across cultures in terms of priorities","Are only important in high-context cultures","Do not affect employee recruitment"], ans:1, expl:"Expectations for work-life balance vary across cultures and can affect employee satisfaction and recruitment."},
+    {q:"Which dimension measures a culture's emphasis on 'competition and success' versus 'quality of life and caring for others'?", opts:["Power Distance","Individualism","Masculinity vs. Femininity","Uncertainty Avoidance"], ans:2, expl:"Masculinity vs. Femininity measures emphasis on achievement and success vs. caring and quality of life."}
+  ]},
+  "Session 6: Sustainability and Responsible Business": { tag: 6, questions: [
+    {q:"The Brundtland Report (1987) defines sustainable development as development that:", opts:["Maximizes current profits without regard for the future","Meets present needs without compromising the ability of future generations to meet theirs","Focuses solely on environmental protection","Relies only on government philanthropy"], ans:1, expl:"This is the foundational definition of sustainable development provided in the 1987 Brundtland Report."},
+    {q:"Which framework measures a company's performance based on economic, social, and environmental dimensions?", opts:["OLI Framework","PESTEL Framework","Triple Bottom Line (TBL)","Uppsala Model"], ans:2, expl:"The TBL framework measures performance across economic, social, and environmental dimensions."},
+    {q:"The three 'dimensions' of the Triple Bottom Line are often referred to as:", opts:["People, Planet, and Profit","Product, Price, and Place","Performance, Power, and Policy","Population, Poverty, and Politics"], ans:0, expl:"TBL is commonly summarized as Profit (economic), People (social), and Planet (environment)."},
+    {q:"How many global Sustainable Development Goals (SDGs) were established by the United Nations in 2015?", opts:["5","10","17","25"], ans:2, expl:"The UN established 17 global goals to address issues like poverty and climate change by 2030."},
+    {q:"Which year is the target for the UN SDGs to be achieved?", opts:["2020","2025","2030","2050"], ans:2, expl:"The SDGs aim to create a sustainable future and ensure prosperity for all by the year 2030."},
+    {q:"'Greenwashing' refers to:", opts:["Using clean energy in manufacturing","Authentic sustainability efforts","Deceptive marketing that makes a company appear more environmentally friendly than it is","Washing industrial machinery with biodegradable soap"], ans:2, expl:"Authentic sustainability is contrasted with 'greenwashing,' which businesses are advised to avoid."},
+    {q:"A 'Sustainability Mindset' involves a fundamental shift in thinking that prioritizes:", opts:["Short-term gains over long-term stability","Long-term well-being over short-term gains","Compliance with the law only","Cost-cutting at all expenses"], ans:1, expl:"A sustainability mindset prioritizes long-term well-being and created value for all stakeholders."},
+    {q:"Which of the following is NOT listed as a 'Grand Challenge' in the study materials?", opts:["Climate Change","Poverty and Inequality","Biodiversity Loss","High social media followers"], ans:3, expl:"Grand challenges listed include climate change, poverty, inequality, resource depletion, and biodiversity loss."},
+    {q:"'Resource Depletion' as a grand challenge is caused by:", opts:["Underconsumption in all regions","Overconsumption and unsustainable practices","High internet penetration","Efficient waste management"], ans:1, expl:"Overconsumption and unsustainable practices deplete natural resources like water and minerals."},
+    {q:"Which grand challenge is described as the 'most pressing,' with impacts already being felt globally?", opts:["Biodiversity Loss","Resource Depletion","Climate Change","Global Health Pandemics"], ans:2, expl:"Climate change is identified as the most pressing grand challenge of our time."},
+    {q:"Corporate Social Responsibility (CSR) has evolved from being primarily a philanthropic gesture into:", opts:["A mandatory government tax","A strategic imperative linked to long-term success","A way to bypass environmental regulations","A marketing strategy focused only on short-term sales"], ans:1, expl:"The evolution of CSR marks a shift from philanthropic gestures to strategic imperatives."},
+    {q:"Carroll's CSR Pyramid outlines four levels of responsibility. What is the foundation upon which all others rest?", opts:["Legal Responsibility","Economic Responsibility","Ethical Responsibility","Philanthropic Responsibility"], ans:1, expl:"Economic responsibility — being profitable — is the foundation of Carroll's pyramid."},
+    {q:"Which level of Carroll's Pyramid involves 'obeying laws and regulations'?", opts:["Economic","Legal","Ethical","Philanthropic"], ans:1, expl:"Legal responsibility in the pyramid refers specifically to obeying laws and regulations."},
+    {q:"Which level of Carroll's Pyramid involves 'voluntary contributions to society' and is at the top of the pyramid?", opts:["Economic","Legal","Ethical","Philanthropic"], ans:3, expl:"Philanthropic responsibility is at the top of the pyramid and represents voluntary contributions."},
+    {q:"Multinational Enterprises (MNEs) are well-positioned to address grand challenges because of their:", opts:["Small size and local focus","Vast resources, global reach, and influence","Lack of accountability to governments","Focus on short-term profits only"], ans:1, expl:"MNEs have the resources and scale to invest in R&D and implement sustainable practices globally."},
+    {q:"Companies adapting to climate change should conduct 'Risk Assessments' to:", opts:["Avoid paying any taxes","Assess their vulnerability to climate risks and develop strategies","Increase their carbon footprint","Stop all manufacturing operations"], ans:1, expl:"Adapting to climate change involves conducting risk assessments to identify vulnerabilities."},
+    {q:"The total amount of greenhouse gases emitted by an individual or organization is known as their:", opts:["Environmental Impact","Carbon Footprint","Sustainability Mindset","Triple Bottom Line"], ans:1, expl:"A carbon footprint measures the total amount of greenhouse gases (CO2e) emitted."},
+    {q:"Which company is cited for its 'Sustainable Living Plan' aimed at enhancing livelihoods and improving health?", opts:["Patagonia","Unilever","Microsoft","Tesla"], ans:1, expl:"Unilever's Sustainable Living Plan aims to reduce impact while enhancing livelihoods."},
+    {q:"Which company is mentioned as a 'champion of environmental sustainability,' donating 1% of sales to environmental causes?", opts:["Unilever","Interface","Patagonia","Siemens"], ans:2, expl:"Patagonia is cited as a champion of sustainability that donates 1% of sales to environmental causes."},
+    {q:"The 'Mission Zero' program, aimed at eliminating negative environmental impact, is an initiative of:", opts:["Microsoft","Interface","Nigerian Breweries","Tesla"], ans:1, expl:"Interface implemented 'Mission Zero' to eliminate its negative environmental impact."},
+    {q:"'Climate-Smart Investments' include investing in projects such as:", opts:["Coal-fired power plants","Renewable energy and sustainable agriculture","Deforestation initiatives","Luxury car marketing"], ans:1, expl:"Climate-smart investments promote resilience through renewable energy and sustainable agriculture."},
+    {q:"Which Nigerian company is mentioned for investing in water stewardship projects?", opts:["Access Bank","BUA Group","Nigerian Breweries","Olam Nigeria"], ans:2, expl:"Nigerian Breweries has invested in water stewardship projects in its local communities."},
+    {q:"Stakeholder pressure, risk mitigation, and ethical imperatives are factors driving:", opts:["The shift towards sustainability","The return to traditional economies","The decrease in global trade","The rejection of CSR"], ans:0, expl:"These factors have triggered a paradigm shift in the business world towards social responsibility."},
+    {q:"Which concept describes the 'interconnectedness of economic, social, and environmental systems'?", opts:["Institutional Theory","Sustainability","New Trade Theory","Mercantilism"], ans:1, expl:"Sustainability and the TBL framework emphasize that these three systems are interconnected."},
+    {q:"Which company is cited for committing to becoming 'carbon negative' by 2030?", opts:["IKEA","Apple","Microsoft","Coca-Cola"], ans:2, expl:"Microsoft has committed to becoming carbon negative by 2030 and investing in carbon removal."}
+  ]},
+  "Bonus: High-Yield Exam Questions": { tag: "b", questions: [
+    {q:"A Nigerian agribusiness CEO exporting cocoa to Europe is struggling with high costs due to frequent power outages. According to PESTEL, this challenge falls under which domain?", opts:["Political","Economic","Technological","Environmental"], ans:2, expl:"Infrastructure limitations like power supply are categorized under the Technological environment."},
+    {q:"Saudi Arabia can produce significantly more oil with the same amount of labor and capital as Nigeria. In economic terms, Saudi Arabia possesses a/an:", opts:["Comparative Advantage","Absolute Advantage","Factor Endowment Surplus","Competitive Rivalry Advantage"], ans:1, expl:"Absolute advantage is a country's ability to produce more of a good using the same amount of resources."},
+    {q:"If Nigeria allocates resources to oil production, the 'opportunity cost' is the potential output of agricultural goods that could have been produced instead. This logic supports which theory?", opts:["Absolute Advantage","New Trade Theory","Comparative Advantage","Factor Endowment Theory"], ans:2, expl:"Comparative advantage is based on identifying the lower opportunity cost of producing one good vs. another."},
+    {q:"According to Porter's Diamond Model, the presence of Silicon Valley's concentration of tech companies and research institutions represents which factor?", opts:["Demand Conditions","Related and Supporting Industries","Firm Strategy and Rivalry","Factor Conditions"], ans:1, expl:"This factor refers to the 'cluster effect' or presence of strong supplier and related industries that foster innovation."},
+    {q:"In Nigeria, the 'three-layer cake' structure of federal, state, and local governments is a critical component of which environment?", opts:["Social","Legal","Political","Economic"], ans:2, expl:"The structure of government and political stability are core elements of the Political landscape."},
+    {q:"Which theoretical framework describes the process where new innovations cause old technologies or business models to become obsolete?", opts:["Diffusion of Innovation","Creative Destruction","Leapfrogging","Disruptive Impact"], ans:1, expl:"Creative destruction, described by Joseph Schumpeter, is the process where new innovations replace obsolete ones."},
+    {q:"A company acquiring a foreign firm specifically to gain access to proprietary technology or a globally recognized brand is engaging in:", opts:["Market Seeking","Efficiency Seeking","Strategic Asset Seeking","Resource Seeking"], ans:2, expl:"Strategic asset seeking involves acquiring valuable assets like brands and technologies to enhance competitive position."},
+    {q:"Under Carroll's CSR Pyramid, which responsibility serves as the foundation upon which all other levels rest?", opts:["Legal Responsibility","Ethical Responsibility","Philanthropic Responsibility","Economic Responsibility"], ans:3, expl:"The pyramid defines 'Being Profitable' (Economic) as the foundation upon which all other responsibilities are built."},
+    {q:"Jumia identified untapped e-commerce potential across Africa where internet penetration was growing. This motivation for expansion is classified as:", opts:["Resource Seeking","Market Seeking","Efficiency Seeking","Institutional Seeking"], ans:1, expl:"Market seeking expansion is driven by the quest for new customers and untapped market potential."},
+    {q:"In Hofstede's dimensions, a culture where hierarchy is deeply ingrained and subordinates expect to be told what to do (like Nigeria's score of 80) is described as having:", opts:["High Uncertainty Avoidance","High Power Distance","Low Individualism","High Masculinity"], ans:1, expl:"Power Distance (PDI) measures the extent to which less powerful members accept and expect unequal power distribution."},
+    {q:"The BRICS nations are significant in the global landscape primarily because:", opts:["They have the world's most stable political systems","They are shifting global economic power away from traditional Western economies","They have the highest levels of internet penetration","They exclusively practice command economies"], ans:1, expl:"The materials highlight BRICS as a group causing a shift in global economic power through rapid growth."},
+    {q:"Which component of Cultural Intelligence (CQ) involves the ability to 'plan and adjust behavior' in multicultural situations?", opts:["CQ Drive","CQ Knowledge","CQ Strategy","CQ Action"], ans:2, expl:"CQ Strategy is explicitly defined as the ability to plan and adjust behavior during multicultural interactions."},
+    {q:"The 'Brundtland Report' (1987) is famous for providing the foundational definition of:", opts:["Corporate Social Responsibility","The Triple Bottom Line","Sustainable Development","The Global Value Chain"], ans:2, expl:"Sustainable development is defined as meeting present needs without compromising future generations."},
+    {q:"If a government imposes a tax on imported steel to protect its domestic steel industry, it is using which trade policy tool?", opts:["Quota","Subsidy","Tariff","Voluntary Export Restraint"], ans:2, expl:"Tariffs are taxes imposed on imported goods to protect domestic industries or generate revenue."},
+    {q:"Under ISCT, fundamental ethical principles that are universally accepted (such as respect for human rights) are called:", opts:["Micro Social Contracts","Macro Social Contracts","Hypernorms","Global Norms"], ans:2, expl:"Hypernorms are the 'golden rules' or fundamental ethical principles everyone agrees on."},
+    {q:"A firm from a developing country that uses internationalization to overcome the disadvantage of being a 'latecomer' is following the:", opts:["Uppsala Model","OLI Framework","Springboard Perspective","LLL Framework"], ans:2, expl:"The Springboard Perspective posits that EMNCs use internationalization to overcome inherent latecomer disadvantages."},
+    {q:"Which strategy for upgrading in a Global Value Chain involves a firm moving into higher-value activities like design, marketing, and R&D?", opts:["Process Upgrading","Product Upgrading","Functional Upgrading","Inter-Sectoral Upgrading"], ans:2, expl:"Functional upgrading refers to moving into higher-value-added activities like design and marketing."},
+    {q:"The probability that political events, such as a military coup or sudden policy changes, will affect a business's profitability is known as:", opts:["Economic Volatility","Political Risk","Geopolitical Dynamics","Institutional Uncertainty"], ans:1, expl:"Political risk is the probability that political decisions or conditions will significantly affect a business."},
+    {q:"Which economic system involves a combination of market forces and government intervention in key areas like healthcare and education?", opts:["Command Economy","Mixed Economy","Traditional Economy","Market Economy"], ans:1, expl:"Mixed economies, such as Nigeria and Germany, combine market elements with government intervention."},
+    {q:"In the 'Iceberg' analogy of culture, which of the following is considered a visible aspect ('tip of the iceberg')?", opts:["Values","Beliefs","Artifacts","Norms"], ans:2, expl:"Artifacts are tangible representations of culture (clothing, art) visible on the surface."},
+    {q:"When a country exports goods that intensively use its abundant factors (like China using its large labor force for textiles), it validates which theory?", opts:["Absolute Advantage","Factor Endowment Theory","New Trade Theory","Competitive Advantage"], ans:1, expl:"Factor Endowment (Heckscher-Ohlin) states countries export goods using their abundant resources."},
+    {q:"'Greenwashing' refers to a business practice where a company:", opts:["Invests heavily in water stewardship","Deceptively makes itself appear more environmentally friendly than it actually is","Achieves a carbon-negative status","Only uses recycled materials in production"], ans:1, expl:"Greenwashing is deceptively appearing more environmentally friendly than the company actually is."},
+    {q:"Which dimension of Hofstede's framework distinguishes between cultures that value 'perseverance and thrift' versus 'immediate results and gratification'?", opts:["Uncertainty Avoidance","Indulgence vs. Restraint","Long-Term vs. Short-Term Orientation","Masculinity vs. Femininity"], ans:2, expl:"Long-term orientation values perseverance and future thinking; short-term values immediate results."},
+    {q:"In Nigeria, a tech startup using 'Mobile Money' to provide financial services to the unbanked is an example of:", opts:["Cultural Homogenization","Technological Leapfrogging","Deglobalisation","Brain Drain"], ans:1, expl:"Leapfrogging is the adoption of advanced technology without going through intermediary stages."},
+    {q:"Which type of political risk specifically affects a particular industry or company, such as a change in telecommunications regulations?", opts:["Macro Risk","Micro Risk","Sectoral Risk","Internal Risk"], ans:1, expl:"Micro risk affects specific industries or companies, unlike macro risk which affects all businesses in a country."},
+    {q:"A Japanese manager says 'That's an interesting idea,' but actually means 'No.' This communication style is typical of:", opts:["Low-Context Cultures","Direct Communication","High-Context Cultures","Transactional Leadership"], ans:2, expl:"High-context cultures rely on shared understanding and nonverbal cues rather than explicit words."},
+    {q:"The World Bank's 'Ease of Doing Business' rank for Nigeria primarily measures:", opts:["The total GDP of the country","How conducive the regulatory environment is to starting and operating a business","The level of income inequality (Gini Coefficient)","The percentage of the youthful population"], ans:1, expl:"This rank assesses the regulatory environment's conduciveness to business operations."},
+    {q:"'Frugal Innovation' is a common strategy for EMNCs because it involves:", opts:["Copying Western luxury goods exactly","Developing affordable and innovative solutions using limited resources","Spending the highest percentage of revenue on R&D globally","Ignoring local market needs to focus on global standards"], ans:1, expl:"Frugal innovation is the process of developing affordable solutions for resource-constrained markets."},
+    {q:"Which theoretical perspective on government intervention views international trade as a 'zero-sum game' where one country's gain is another's loss?", opts:["Liberalism","Realism","Mercantilism","Dependency Theory"], ans:2, expl:"Mercantilism views trade as a zero-sum game and advocates for maximizing exports over imports."},
+    {q:"If a company measures its performance by looking at its environmental impact, social contribution, and financial profit, it is using:", opts:["PESTEL","Porter's Diamond","Triple Bottom Line (TBL)","Uppsala Model"], ans:2, expl:"TBL measures performance across the economic, social, and environmental dimensions."},
+    {q:"Which component of Porter's Diamond Model refers to the 'nature of home-market demand' that pushes companies to innovate?", opts:["Factor Conditions","Related Industries","Demand Conditions","Firm Strategy"], ans:2, expl:"Demand conditions involve sophisticated local customers who strive for excellence and drive innovation."},
+    {q:"A manager believes that ethical standards are culturally specific and that 'what is right depends on the context.' This view is called:", opts:["Universalism","Relativism","Particularism","Ethnocentrism"], ans:1, expl:"Relativism is the belief that ethical standards are determined by cultural context."},
+    {q:"The 'AfCFTA' aims to boost intra-African trade by creating a single continental market. This is an example of:", opts:["Globalisation","Regional Integration","Deglobalisation","Protectionism"], ans:1, expl:"Regional integration is the process where countries in a geographic region form alliances for economic/political cooperation."},
+    {q:"Which theory suggests that firms gradually internationalize, starting with low-risk modes like exporting before moving to higher-risk FDI?", opts:["Springboard Perspective","OLI Framework","Uppsala Model","LLL Framework"], ans:2, expl:"The Uppsala Model describes a gradual path of internationalization starting with low-risk entries."},
+    {q:"A 'Hypernorm' in global business ethics is most likely to be:", opts:["A specific industry handshake deal","A local cultural norm regarding gift-giving","A universal principle like 'respect for human dignity'","A government regulation on construction permits"], ans:2, expl:"Hypernorms are fundamental ethical principles universally accepted across cultures."},
+    {q:"Which group in the 'Diffusion of Innovation' model is the last to adopt new technologies and is often resistant to change?", opts:["Early Majority","Late Majority","Laggards","Skeptics"], ans:2, expl:"Laggards are the last group to adopt, often only doing so when it becomes unavoidable."},
+    {q:"The 'Triple Bottom Line' term was coined in 1997 by:", opts:["Michael Porter","John Elkington","Geert Hofstede","Thomas Friedman"], ans:1, expl:"The TBL framework was coined by John Elkington in 1997."},
+    {q:"'Dragon Multinationals' specifically refers to firms originating from which country?", opts:["India","Nigeria","China","Brazil"], ans:2, expl:"Dragon multinationals are Chinese MNCs characterized by aggressive global expansion and government support."},
+    {q:"Under the OLI framework, 'Internalization' advantages refer to:", opts:["Access to lower-cost labor in a foreign country","The benefits of retaining control over operations rather than licensing","Possession of a strong global brand","The ability to navigate institutional voids"], ans:1, expl:"Internalization advantages focus on the benefits of controlling operations abroad directly."},
+    {q:"'South-South Trade' refers to the increasing trade occurring between:", opts:["Southern Nigeria and Southern Africa","Developed Western economies","Developing countries","The Global North and Global South"], ans:2, expl:"South-South trade describes the growth in economic relationships between developing nations."},
+    {q:"Which cultural dimension measures a society's tolerance for ambiguity and preference for clear rules and predictability?", opts:["Power Distance","Individualism","Uncertainty Avoidance (UAI)","Indulgence"], ans:2, expl:"UAI measures how much a culture prefers rules and predictability over ambiguity and risk."},
+    {q:"The Lagos State 'Waste-to-Wealth' initiative is a strategic business response to which PESTEL factor?", opts:["Political","Social","Environmental","Economic"], ans:2, expl:"Initiatives addressing waste management and resource recovery are categorized under the Environmental environment."},
+    {q:"Which theory of government intervention argues that developing countries are exploited by developed countries and calls for self-reliance?", opts:["Realism","Liberalism","Dependency Theory","Mercantilism"], ans:2, expl:"Dependency theory argues that unfair trade practices exploit developing nations and promotes self-reliance."},
+    {q:"A manager using 'Active Listening' in a cross-cultural meeting is paying attention to:", opts:["Only the explicit, spoken words","Both verbal and nonverbal cues like body language","Only the legal regulations of the host country","The internal financial reports of the company"], ans:1, expl:"Active listening involves attending to both verbal and nonverbal cues, such as tone and facial expressions."},
+    {q:"The 'Gini Coefficient' is a statistical measure used to analyze:", opts:["The rate of inflation","Income inequality within a population","The percentage of GDP contributed by agriculture","The speed of technology adoption"], ans:1, expl:"The Gini coefficient measures income inequality, where 0 is perfect equality and 100 is perfect inequality."},
+    {q:"Which dimension in Trompenaars' model describes whether people believe they can control their environment or are controlled by it?", opts:["Specific vs. Diffuse","Sequential vs. Synchronic","Internal vs. External Control","Achievement vs. Ascription"], ans:2, expl:"This dimension explores the relationship between people and their natural environment."},
+    {q:"Which UN Sustainable Development Goal (SDG) specifically aims for 'Responsible Consumption and Production'?", opts:["SDG 1","SDG 7","SDG 12","SDG 17"], ans:2, expl:"SDG 12 focuses on responsible consumption and production patterns."},
+    {q:"'Leapfrogging' in Africa is most notably evidenced by the success of:", opts:["Traditional postal services","Coal-fired power plants","Mobile Money solutions like M-Pesa","Brick-and-mortar luxury malls"], ans:2, expl:"Mobile money in Kenya and beyond is a prime example of technological leapfrogging."},
+    {q:"A 'Sustainability Mindset' is defined as a fundamental shift in thinking that prioritizes:", opts:["Quarterly profit margins for shareholders","Compliance with minimum legal requirements","Long-term well-being over short-term gains","Aggressive market expansion into emerging economies"], ans:2, expl:"A sustainability mindset integrates long-term well-being and stakeholder value into every decision."}
+  ]}
+};
+
+// ── State ──
+let history = JSON.parse(localStorage.getItem('mba8101_history') || '[]');
+let qCurrent=[],qIdx=0,qScore=0,qAnswers=[];
+let timerInterval=null,timerSec=0,setupTimerVal=0,showExpl=true;
+let activeSession='';
+let fcQuestions=[],fcIdx=0,fcFlipped=false;
+
+function saveHistory(){ localStorage.setItem('mba8101_history', JSON.stringify(history)); }
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function homeTab(btn, tabId){
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tab-quiz','tab-flash','tab-history'].forEach(id=>{
+    document.getElementById(id).style.display = id===tabId ? 'block' : 'none';
+  });
+  if(tabId==='tab-history') renderHistory();
+}
+
+function renderHome(){
+  document.getElementById('h-taken').textContent = history.length;
+  document.getElementById('h-best').textContent = history.length ? Math.max(...history.map(h=>h.pct))+'%' : '—';
+
+  const sl = document.getElementById('session-list');
+  sl.innerHTML = '';
+  const allRow = document.createElement('div');
+  allRow.className = 'course-row course-row-featured';
+  allRow.innerHTML = `<div style="display:flex;align-items:center;gap:10px">
+    <span class="tag tag-all">ALL</span>
+    <div><div style="font-weight:600;font-size:14px">Full exam simulation</div>
+    <div style="font-size:12px;color:var(--text2)">All sessions mixed</div></div>
+  </div>
+  <button class="btn btn-primary btn-sm" onclick="openSetup('all')">Start →</button>`;
+  sl.appendChild(allRow);
+
+  Object.entries(SESSIONS).forEach(([name,data])=>{
+    const d = document.createElement('div');
+    d.className = 'course-row';
+    const short = name.split(':')[1].trim();
+    d.innerHTML = `<div style="display:flex;align-items:center;gap:10px">
+      <span class="tag tag-${data.tag}">S${data.tag}</span>
+      <div><div style="font-weight:500;font-size:14px">${short}</div>
+      <div style="font-size:12px;color:var(--text2)">${data.questions.length} questions</div></div>
+    </div>
+    <button class="btn btn-sm" onclick="openSetup('${name}')">Quiz</button>`;
+    sl.appendChild(d);
+  });
+
+  const fl = document.getElementById('flash-list');
+  fl.innerHTML = '';
+  const allFlash = document.createElement('div');
+  allFlash.className = 'course-row course-row-featured';
+  allFlash.innerHTML = `<div><div style="font-weight:600;font-size:14px">All sessions</div>
+    <div style="font-size:12px;color:var(--text2)">200 cards</div></div>
+    <button class="btn btn-primary btn-sm" onclick="startFlash('all')">Study all</button>`;
+  fl.appendChild(allFlash);
+  Object.entries(SESSIONS).forEach(([name,data])=>{
+    const d = document.createElement('div');
+    d.className = 'course-row';
+    d.innerHTML = `<div><div style="font-weight:500;font-size:14px">${name.split(':')[1].trim()}</div>
+      <div style="font-size:12px;color:var(--text2)">${data.questions.length} cards</div></div>
+      <button class="btn btn-sm" onclick="startFlash('${name}')">Study</button>`;
+    fl.appendChild(d);
+  });
+}
+
+function renderHistory(){
+  const c = document.getElementById('hist-container');
+  if(!history.length){ c.innerHTML='<p style="font-size:13px;color:var(--text2)">No quizzes taken yet.</p>'; return; }
+  c.innerHTML = history.slice().reverse().map(h=>`
+    <div class="hist-row">
+      <div><span style="font-weight:500">${h.session}</span>
+      <span style="font-size:12px;color:var(--text2);margin-left:8px">${h.date} · ${h.correct}/${h.total}</span></div>
+      <div style="font-weight:600;color:${h.pct>=70?'var(--green)':'var(--red)'}">${h.pct}%</div>
+    </div>`).join('');
+}
+
+function openSetup(session){
+  activeSession = session;
+  const pool = session==='all'
+    ? Object.values(SESSIONS).flatMap(d=>d.questions)
+    : SESSIONS[session].questions;
+  const maxQ = Math.min(50, pool.length);
+  document.getElementById('setup-title').textContent = session==='all' ? 'Full Exam Simulation' : session.split(':')[1].trim();
+  document.getElementById('s-max').textContent = maxQ;
+  document.getElementById('s-count').max = maxQ;
+  document.getElementById('s-count').value = Math.min(15, maxQ);
+  document.getElementById('s-count-out').textContent = Math.min(15, maxQ);
+  show('setup');
+}
+
+function startQuiz(){
+  const count = parseInt(document.getElementById('s-count').value);
+  setupTimerVal = parseInt(document.getElementById('s-timer').value);
+  showExpl = document.getElementById('s-explain').checked;
+  const shuffle = document.getElementById('s-shuffle').checked;
+
+  let pool = activeSession==='all'
+    ? Object.entries(SESSIONS).flatMap(([name,data])=>data.questions.map(q=>({...q,session:name.split(':')[1].trim()})))
+    : SESSIONS[activeSession].questions.map(q=>({...q,session:activeSession.split(':')[1].trim()}));
+
+  if(shuffle) pool.sort(()=>Math.random()-0.5);
+  qCurrent = pool.slice(0,count);
+  qIdx=0; qScore=0; qAnswers=[];
+  show('quiz');
+  loadQ();
+}
+
+function loadQ(){
+  const q = qCurrent[qIdx];
+  document.getElementById('q-num').textContent = qIdx+1;
+  document.getElementById('q-tot').textContent = qCurrent.length;
+  document.getElementById('live-score').textContent = qScore;
+  document.getElementById('q-progress').style.width = (qIdx/qCurrent.length*100)+'%';
+  document.getElementById('q-session-tag').textContent = q.session || '';
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-expl').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  ['A','B','C','D'].forEach((letter,i)=>{
+    if(i >= q.opts.length) return;
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${letter}</span><span>${q.opts[i]}</span>`;
+    btn.dataset.idx = i;
+    btn.addEventListener('click', ()=>selectOpt(i, q, btn));
+    opts.appendChild(btn);
+  });
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerInterval);
+  if(!setupTimerVal){ document.getElementById('timer-wrap').style.display='none'; return; }
+  timerSec = setupTimerVal;
+  document.getElementById('timer-wrap').style.display = 'block';
+  updateTimer();
+  timerInterval = setInterval(()=>{ timerSec--; updateTimer(); if(timerSec<=0){ clearInterval(timerInterval); timeUp(); } }, 1000);
+}
+
+function updateTimer(){
+  const el = document.getElementById('timer-display');
+  el.textContent = timerSec;
+  el.className = 'timer-pill' + (timerSec<=5 ? ' urgent' : '');
+}
+
+function timeUp(){
+  qAnswers.push({q:qCurrent[qIdx], userAns:null, correct:false, skipped:true});
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  highlightCorrect();
+  if(showExpl && qCurrent[qIdx].expl) showExplanation();
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function selectOpt(idx, q, clickedBtn){
+  clearInterval(timerInterval);
+  const isCorrect = (idx === q.ans);
+  if(isCorrect) qScore++;
+  qAnswers.push({q, userAns:q.opts[idx], correct:isCorrect, skipped:false, userIdx:idx});
+
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  clickedBtn.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+  highlightCorrect();
+
+  document.getElementById('live-score').textContent = qScore;
+  if(showExpl && q.expl) showExplanation();
+  document.getElementById('next-btn').style.display = 'inline-block';
+}
+
+function highlightCorrect(){
+  const q = qCurrent[qIdx];
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    if(parseInt(b.dataset.idx) === q.ans) b.classList.add('is-correct');
+  });
+}
+
+function showExplanation(){
+  document.getElementById('q-expl-text').textContent = qCurrent[qIdx].expl;
+  document.getElementById('q-expl').style.display = 'block';
+}
+
+function nextQ(){
+  qIdx++;
+  if(qIdx >= qCurrent.length){ endQuiz(); return; }
+  loadQ();
+}
+
+function endQuiz(){
+  clearInterval(timerInterval);
+  const total = qCurrent.length;
+  const correct = qAnswers.filter(a=>a.correct).length;
+  const wrong = qAnswers.filter(a=>!a.correct&&!a.skipped).length;
+  const skipped = qAnswers.filter(a=>a.skipped).length;
+  const pct = Math.round(correct/total*100);
+
+  history.push({
+    session: activeSession==='all' ? 'All sessions' : activeSession.split(':')[1].trim(),
+    pct, correct, total,
+    date: new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})
+  });
+  saveHistory();
+
+  document.getElementById('r-pct').textContent = pct+'%';
+  document.getElementById('r-label').textContent = pct>=80 ? '🎯 Excellent — exam ready!' : pct>=60 ? '💪 Good effort — keep going!' : '📚 Keep studying — you\'ve got this!';
+  document.getElementById('r-correct').textContent = correct;
+  document.getElementById('r-wrong').textContent = wrong;
+  document.getElementById('r-skip').textContent = skipped;
+
+  document.getElementById('r-review').innerHTML = qAnswers.map((a,i)=>`
+    <div class="review-item ${a.skipped?'skipped':a.correct?'':'wrong'}">
+      <div style="font-size:13px;font-weight:500;margin-bottom:4px">${i+1}. ${a.q.q}</div>
+      ${a.skipped
+        ? '<div style="font-size:12px;color:var(--text2)">Skipped (time up)</div>'
+        : `<div style="font-size:12px;color:var(--text2)">Your answer: <span style="font-weight:600;color:${a.correct?'var(--green)':'var(--red)'}">${a.userAns}</span></div>`}
+      ${!a.correct ? `<div style="font-size:12px;color:var(--green);margin-top:2px">✓ Correct: ${a.q.opts[a.q.ans]}</div>` : ''}
+      ${a.q.expl ? `<div style="font-size:12px;color:var(--text2);margin-top:6px;line-height:1.5;border-top:0.5px solid var(--border);padding-top:6px">${a.q.expl}</div>` : ''}
+    </div>`).join('');
+
+  show('results');
+}
+
+function retake(){ openSetup(activeSession); }
+
+function startFlash(session){
+  let pool = [];
+  if(session==='all'){
+    Object.entries(SESSIONS).forEach(([name,data])=>data.questions.forEach(q=>pool.push({...q,session:name.split(':')[1].trim()})));
+  } else {
+    pool = SESSIONS[session].questions.map(q=>({...q,session:session.split(':')[1].trim()}));
+  }
+  fcQuestions=pool; fcIdx=0; fcFlipped=false;
+  document.getElementById('fc-title').textContent = session==='all' ? 'All Sessions' : session.split(':')[1].trim();
+  document.getElementById('fc-tot').textContent = fcQuestions.length;
+  loadFC();
+  show('flashcards');
+}
+
+function loadFC(){
+  const q = fcQuestions[fcIdx];
+  document.getElementById('fc-num').textContent = fcIdx+1;
+  document.getElementById('fc-progress').style.width = ((fcIdx+1)/fcQuestions.length*100)+'%';
+  document.getElementById('fc-tag').textContent = q.session || '';
+  document.getElementById('fc-q').textContent = q.q;
+  document.getElementById('fc-a').textContent = q.opts[q.ans];
+  document.getElementById('fc-expl').textContent = q.expl || '';
+  fcFlipped=false;
+  document.getElementById('flip-inner').classList.remove('flipped');
+}
+
+function flipCard(){
+  fcFlipped=!fcFlipped;
+  document.getElementById('flip-inner').classList.toggle('flipped',fcFlipped);
+}
+
+function fcNav(dir){
+  fcIdx=Math.max(0,Math.min(fcQuestions.length-1,fcIdx+dir));
+  loadFC();
+}
+
+function fcShuffle(){
+  fcQuestions.sort(()=>Math.random()-0.5);
+  fcIdx=0; loadFC();
+}
+
+renderHome();
+</script>
+</body>
+</html>
